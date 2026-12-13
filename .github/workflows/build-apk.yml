@@ -13,10 +13,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Extract Egle Health Project ZIP
+      - name: Extract Clean Health Project
         run: |
-          ZIP_FILE=$(ls -1 *.zip | head -n 1)
+          ZIP_FILE=$(ls -1 *v1.2-clean*.zip *.zip | head -n 1)
           echo "Extracting $ZIP_FILE"
+          rm -rf health_src
           unzip -o "$ZIP_FILE" -d health_src
 
       - name: Set up JDK 17
@@ -30,15 +31,15 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Installable APK
+      - name: Build Egle Health APK
         working-directory: health_src
         run: gradle assembleDebug --no-daemon
 
-      - name: Prepare Output APK
-        run: cp health_src/app/build/outputs/apk/debug/app-debug.apk EgleHealth-v1.1-installable.apk
+      - name: Copy Installable APK
+        run: cp health_src/app/build/outputs/apk/debug/app-debug.apk EgleHealth-v1.2-installable.apk
 
-      - name: Upload Downloadable APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EgleHealth-Android-APK-v1.1
-          path: EgleHealth-v1.1-installable.apk
+          name: EgleHealth-Android-APK-v1.2
+          path: EgleHealth-v1.2-installable.apk
