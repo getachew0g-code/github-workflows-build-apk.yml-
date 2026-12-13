@@ -1,0 +1,44 @@
+name: Build Egle Health Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Extract Egle Health Project ZIP
+        run: |
+          ZIP_FILE=$(ls -1 *.zip | head -n 1)
+          echo "Extracting $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d health_src
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Installable APK
+        working-directory: health_src
+        run: gradle assembleDebug --no-daemon
+
+      - name: Prepare Output APK
+        run: cp health_src/app/build/outputs/apk/debug/app-debug.apk EgleHealth-v1.1-installable.apk
+
+      - name: Upload Downloadable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EgleHealth-Android-APK-v1.1
+          path: EgleHealth-v1.1-installable.apk
